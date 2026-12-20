@@ -54,7 +54,7 @@ let rod=+$('rods').value,cool=+$('cool').value,demandBase=+$('demand').value,val
 gridDemand=Math.max(250,Math.min(1150,demandBase+Math.sin(elapsed/95)*95+Math.sin(elapsed/31)*28));
 // Rod insertion directly suppresses the simulated fission rate; steam valve limits delivered output.
 let targetPower=Math.max(0,(100-rod)/100)*1200*(valve/100);power+=(targetPower-power)*(.12*dt);
-let powerPct=power/12;let tempTarget=280+powerPct*7+(100-cool)*3.2;temp+=(tempTarget-temp)*(.025*dt);\n// Fictional pressure model: high thermal output with a restricted steam valve raises pressure; valve flow and cooling help relieve it.\nlet pressureTarget=4+Math.min(1,power/1200)*9+(100-valve)/100*9-(cool/100)*3;pressure+=(pressureTarget-pressure)*(.08*dt);
+let powerPct=power/12;let tempTarget=280+powerPct*7+(100-cool)*3.2;temp+=(tempTarget-temp)*(.025*dt);\n// Fictional pressure model: high thermal output with a restricted steam valve raises pressure; valve flow and cooling help relieve it.\nlet pressureTarget=4+Math.min(1,power/1200)*12+(100-valve)/100*10+(100-cool)/100*5;pressure+=(pressureTarget-pressure)*(.08*dt);
 let excess=Math.abs(power-gridDemand);stability-=(Math.max(0,excess-96)*.001+Math.max(0,temp-650)*.0008)*dt;stability+=(Math.max(0,180-excess)*.0015+Math.max(0,cool-60)*.006)*dt;stability=Math.max(0,Math.min(100,stability));
 rad=Math.max(5,Math.round(10+(power/12)*.23+Math.max(0,temp-500)*.035+Math.max(0,100-rod)*.08));
 $('temp').textContent=Math.round(temp);$('power').textContent=Math.round(power);$('grid').textContent=Math.round(gridDemand);$('rad').textContent=rad;$('stability').textContent=Math.round(stability);$('diagramTemp').textContent=Math.round(temp)+'°C';$('diagramPower').textContent=Math.round(power);$('diagramGrid').textContent=Math.round(gridDemand);$('diagramPressure').textContent=pressure.toFixed(1);$('clock').textContent='T+ '+fmt(elapsed);
@@ -63,7 +63,8 @@ $('glowstop').setAttribute('stop-color',temp>700?'#ff5367':temp>450?'#ffbd58':'#
 // Rods travel deeper into the core as insertion increases. Flow dashes speed up with pump/valve settings.
 syncDiagram();
 let flowSpeed=Math.max(5,24-cool*.16-valve*.08);['primaryFlow','steamFlow','returnFlow'].forEach(id=>$(id).style.strokeDashoffset=String(-frame*flowSpeed));$('turbineRotor').setAttribute('transform','translate(455 90) rotate('+frame*(valve/100)*5+')');
-if(temp>750){$('alert').textContent='WARNING — CORE TEMPERATURE HIGH. Increase cooling and insert control rods.';$('alert').className='alert warn'}
+if(pressure>15.5){$('alert').textContent='STEAM PRESSURE WARNING — pressure is building. Open the steam valve and increase cooling.';$('alert').className='alert warn'}
+else if(temp>750){$('alert').textContent='WARNING — CORE TEMPERATURE HIGH. Increase cooling and insert control rods.';$('alert').className='alert warn'}
 else if(excess>264){$('alert').textContent='GRID WARNING — output does not match demand. Adjust rods/valve.';$('alert').className='alert warn'}
 else $('alert').textContent='SYSTEM NOMINAL — maintain output and cooling.';
 if(Math.floor(elapsed/15)>Math.floor((elapsed-dt)/15))log('Telemetry update. Output '+Math.round(power)+' MW, grid '+Math.round(gridDemand)+' MW, core '+Math.round(temp)+'°C.');
